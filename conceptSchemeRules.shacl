@@ -6,13 +6,6 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-cdifd:CDIFConceptSchemeConceptShape a sh:NodeShape ;
-    sh:property [ a sh:PropertyShape ;
-            sh:message "skos:prefLabel is required on every concept in a CDIF concept scheme." ;
-            sh:minCount 1 ;
-            sh:path skos:prefLabel ] ;
-    sh:targetClass skos:Concept .
-
 cdifd:CDIFConceptSchemeConformsToShape a sh:NodeShape ;
     sh:property [ a sh:PropertyShape ;
             sh:hasValue <https://w3id.org/cdif/conceptscheme/2.0> ;
