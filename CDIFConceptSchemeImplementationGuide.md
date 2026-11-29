@@ -1,4 +1,4 @@
-\---
+---
 
 title: CDIF Concept Scheme Profile Classes and Properties
 date: 2026-09-26
@@ -10,7 +10,7 @@ The **CDIF Concept Scheme profile** (`cdifConceptScheme`) describes a **SKOS con
 
 **Related profile.** A *code list* is a concept scheme whose members are controlled values carrying machine notation codes (`skos:notation`). Code lists are published as the separate [profile-codelist](https://github.com/Cross-Domain-Interoperability-Framework/profile-codelist) profile. Use Concept Scheme for a general vocabulary of meanings; use Codelist when each concept is only required to carry a code and an English-language label.
 
-This guide is organized by **class**: each class the profile defines gets a section, and every property the schema assigns to that class is documented under it. The authoritative source is `\\\_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml` in the CDIF [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register.
+This guide is organized by **class**: each class the profile defines gets a section, and every property the schema assigns to that class is documented under it. The authoritative source is `_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml` in the CDIF [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register.
 
 # Table of contents
 
@@ -56,14 +56,14 @@ A conforming concept scheme is typed as a `skos:ConceptScheme` and declares conf
 {
   "@context": { "skos": "http://www.w3.org/2004/02/skos/core#" },
   "@id": "https://example.org/vocab/myscheme",
-  "@type": \\\["skos:ConceptScheme"],
+  "@type": ["skos:ConceptScheme"],
   "skos:prefLabel": {"@value": "My Vocabulary", "@language": "en"},
   "skos:definition": {"@value": "Shared terms for describing X.", "@language": "en"},
-  "skos:hasTopConcept": \\\[ { "@id": "https://example.org/vocab/myscheme/top" } ],
+  "skos:hasTopConcept": [ { "@id": "https://example.org/vocab/myscheme/top" } ],
   "schema:subjectOf": {
-    "@type": \\\["schema:Dataset"],
-    "schema:additionalType": \\\[{"@id": "dcat:CatalogRecord"}],
-    "dcterms:conformsTo": \\\[{"@id": "https://w3id.org/cdif/conceptscheme/2.0"}]
+    "@type": ["schema:Dataset"],
+    "schema:additionalType": [{"@id": "dcat:CatalogRecord"}],
+    "dcterms:conformsTo": [{"@id": "https://w3id.org/cdif/conceptscheme/2.0"}]
   }
 }
 ```
@@ -339,18 +339,18 @@ Unlike the [Codelist profile](https://github.com/Cross-Domain-Interoperability-F
 ```json
 {
   "@id": "sf:anysampledfeature",
-  "@type": \\\["skos:Concept"],
+  "@type": ["skos:Concept"],
   "skos:prefLabel": "Any sampled feature",
   "skos:definition": "Top concept",
   "skos:inScheme": {"@id": "sf:sampledfeaturevocabulary"},
-  "skos:narrower": \\\[
+  "skos:narrower": [
     {
       "@id": "sf:earthmaterial",
-      "@type": \\\["skos:Concept"],
+      "@type": ["skos:Concept"],
       "skos:prefLabel": "Natural Solid Material",
       "skos:definition": "A naturally occurring solid material.",
       "skos:inScheme": {"@id": "sf:sampledfeaturevocabulary"},
-      "skos:broader": \\\[{"@id": "sf:anysampledfeature"}]
+      "skos:broader": [{"@id": "sf:anysampledfeature"}]
     }
   ]
 }
@@ -367,7 +367,7 @@ Unlike other CDIF profiles, this profile does **not** require every repeatable p
 ```
 
 ```json
-"skos:prefLabel": \\\[
+"skos:prefLabel": [
   {"@value": "Material", "@language": "en"},
   {"@value": "Matériau", "@language": "fr"}
 ]
@@ -410,8 +410,8 @@ The two layers do not check the same things, and neither is a superset of the ot
 
 Generated from the canonical [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register:
 
-* `cdifConceptSchemeStructuredSchema.json` ← `tools/resolve\\\_schema.py cdifConceptScheme`
-* `conceptSchemeRules.shacl` ← byte-copy of `\\\_sources/skosProperties/skosConceptScheme/rules.shacl`
+* `cdifConceptSchemeStructuredSchema.json` ← `tools/resolve_schema.py cdifConceptScheme`
+* `conceptSchemeRules.shacl` ← byte-copy of `_sources/skosProperties/skosConceptScheme/rules.shacl`
 
-The profile schema (`\\\_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml`) is self-contained — it inlines the SKOS Concept and language-tagged-value definitions rather than referencing the `skosConceptScheme` building block — so the SHACL shapes are taken directly from the SKOS concept-scheme building block rather than produced by `validate\\\_shacl.py --emit-shapes`. Re-sync these artifacts whenever the source register changes.
+The profile schema (`_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml`) is self-contained — it inlines the SKOS Concept and language-tagged-value definitions rather than referencing the `skosConceptScheme` building block — so the SHACL shapes are taken directly from the SKOS concept-scheme building block rather than produced by `validate_shacl.py --emit-shapes`. Re-sync these artifacts whenever the source register changes.
 
