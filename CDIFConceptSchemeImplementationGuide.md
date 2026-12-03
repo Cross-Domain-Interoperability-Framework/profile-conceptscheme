@@ -8,7 +8,7 @@ date: 2026-09-26
 
 The **CDIF Concept Scheme profile** (`cdifConceptScheme`) describes a **SKOS concept scheme** — a controlled vocabulary of concepts used in CDIF metadata. A typical concept scheme is a community glossary or thesaurus that supplies shared definitions and terms: the concepts used to name variables, classify resources, or qualify measurements in other CDIF profiles.
 
-**Related profile.** A *code list* is a concept scheme whose members are controlled values carrying machine notation codes (`skos:notation`). Code lists are published as the separate [profile-codelist](https://github.com/Cross-Domain-Interoperability-Framework/profile-codelist) profile. Use Concept Scheme for a general vocabulary of meanings; use Codelist when each concept is only required to carry a code and an English-language label.
+**Related profile.** A *code list* is a concept scheme whose members are controlled values carrying machine notation codes (`skos:notation`). Code lists are published as the separate [profile-codelist](https://github.com/Cross-Domain-Interoperability-Framework/profile-codelist) profile. Use Concept Scheme for a general vocabulary of meanings; use Codelist when each concept is only required to carry a code and a label.
 
 This guide is organized by **class**: each class the profile defines gets a section, and every property the schema assigns to that class is documented under it. The authoritative source is `_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml` in the CDIF [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register.
 
@@ -54,15 +54,22 @@ A conforming concept scheme is typed as a `skos:ConceptScheme` and declares conf
 
 ```json
 {
-  "@context": { "skos": "http://www.w3.org/2004/02/skos/core#" },
+  "@context": {
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "schema": "http://schema.org/",
+    "dcterms": "http://purl.org/dc/terms/",
+    "dcat": "http://www.w3.org/ns/dcat#"
+  },
   "@id": "https://example.org/vocab/myscheme",
   "@type": ["skos:ConceptScheme"],
   "skos:prefLabel": {"@value": "My Vocabulary", "@language": "en"},
   "skos:definition": {"@value": "Shared terms for describing X.", "@language": "en"},
   "skos:hasTopConcept": [ { "@id": "https://example.org/vocab/myscheme/top" } ],
   "schema:subjectOf": {
+    "@id": "https://example.org/vocab/myscheme/record",
     "@type": ["schema:Dataset"],
     "schema:additionalType": [{"@id": "dcat:CatalogRecord"}],
+    "schema:about": {"@id": "https://example.org/vocab/myscheme"},
     "dcterms:conformsTo": [{"@id": "https://w3id.org/cdif/conceptscheme/2.0"}]
   }
 }
@@ -80,7 +87,7 @@ The profile defines two classes, plus the catalog record that carries the confor
 |-|-|-|
 |[skos:ConceptScheme](#skosconceptscheme)|`skos:ConceptScheme`|The vocabulary itself. The document root.|
 |[cdifConcept](#skosconcept-cdifconcept)|`skos:Concept`|One concept in the vocabulary.|
-|[schema:Dataset](#schemadataset-the-catalog-record)|`schema:Dataset` + `dcat:CatalogRecord`|The catalog record describing the scheme as CDIF metadata. The value of `schema:subjectOf`.|
+|[schema:Dataset](#schemadataset-the-catalog-record)|`schema:Dataset` (additionalType `dcat:CatalogRecord`)|The catalog record describing the scheme as CDIF metadata. The value of `schema:subjectOf`.|
 
 Values that are structures rather than classes in their own right — `LanguageTaggedValue`, `ConceptRef` — are described under [Value types](#value-types).
 
@@ -295,7 +302,7 @@ The record's `@type` is required and must contain `schema:Dataset`. Its `@id` is
 
 [^ Back to TOC](#table-of-contents)
 
-An RDF literal with a language tag, serialized as a JSON-LD value object. Accepted on `skos:prefLabel`, `skos:altLabel`, `skos:definition` and `skos:note`, on both the scheme and its concepts.
+An RDF literal with a language tag, serialized as a JSON-LD value object. Accepted on `skos:prefLabel`, `skos:definition` and `skos:note`, on both the scheme and its concepts, and on `skos:altLabel` on the scheme.
 
 ```json
 {"@value": "Sampled Feature Type vocabulary", "@language": "en"}
@@ -309,9 +316,11 @@ An RDF literal with a language tag, serialized as a JSON-LD value object. Accept
 
 ### @language
 
-* **Cardinality:** Optional
-* **Content:** string
-* **Description:** LanguageTaggedValue/properties/@language values specify the language of the element content using BCP 47 language tag (e.g. en, fr, de).
+* **Cardinality:** Required
+* **Content:** string matching the BCP 47 pattern `^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$`
+* **Description:** LanguageTaggedValue/properties/@language values specify the language of the element content using BCP 47 language tag (e.g. en, fr, de, en-GB, zh-Hant-TW).
+
+No keys other than `@value` and `@language` are allowed in a LanguageTaggedValue. A label with no language tag is written as a plain string, not as a value object without `@language`.
 
 ## ConceptRef
 
@@ -384,6 +393,7 @@ Consumers should test whether a value is a scalar or an array before iterating.
 JSON-LD validation here is open-world: properties the profile does not declare are permitted and are not rejected. The following appeared in earlier revisions of this guide but are **not** in this profile's schema — no cardinality or content rule applies to them, and neither the JSON Schema nor the SHACL shapes check them:
 
 * `skos:topConceptOf` — the inverse of `skos:hasTopConcept`.
+* `skos:altLabel` on a concept — the scheme declares `skos:altLabel`, but `cdifConcept` does not.
 * `schema:creator` — author or maintainer of the vocabulary.
 * `schema:identifier`, `schema:dateModified`, `schema:license`, `schema:conditionsOfAccess`, `schema:url` — CDIF core metadata properties. These **are** required or offered by the [Codelist profile](https://github.com/Cross-Domain-Interoperability-Framework/profile-codelist), which is the source of the confusion: earlier revisions of this guide documented the codelist's requirements as though they applied here. They do not. A concept scheme declares no licence, no modification date and no identifier beyond its `@id`.
 
