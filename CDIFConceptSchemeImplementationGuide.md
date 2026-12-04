@@ -103,13 +103,13 @@ The root object representing the concept scheme.
 |`skos:prefLabel`|**Required**|string, LanguageTaggedValue, or array of LanguageTaggedValue|
 |`skos:definition`|**Required**|string, LanguageTaggedValue, or array|
 |`skos:hasTopConcept`|**Required**, repeatable|array of `cdifConcept` or ConceptRef, at least one|
+|`schema:subjectOf`|**Required**|schema:Dataset|
 |`@context`|Optional|object|
 |`@id`|Optional (but see [Conformance](#conformance))|string (URI)|
 |`skos:altLabel`|Optional|string, LanguageTaggedValue, or array|
 |`skos:notation`|Optional, repeatable|array of string|
 |`skos:note`|Optional|string, LanguageTaggedValue, or array|
 |`schema:version`|Optional|string or number|
-|`schema:subjectOf`|Optional|schema:Dataset|
 
 ### @context
 
@@ -173,7 +173,7 @@ The root object representing the concept scheme.
 
 ### schema:subjectOf
 
-* **Cardinality:** Optional
+* **Cardinality:** Required
 * **Content:** [schema:Dataset](#schemadataset-the-catalog-record)
 * **Description:** used with schema:additionalType = dcat:CatalogRecord to specify properties of the metadata object, distinct from the resource it describes.
 
@@ -403,8 +403,8 @@ Use them where they help. Do not rely on validation to check them, and do not tr
 
 [^ Back to TOC](#table-of-contents)
 
-* **JSON Schema** — `cdifConceptSchemeStructuredSchema.json` (Draft 2020-12), generated from the source register. Validates the scheme's required properties (`@type`, `skos:prefLabel`, `skos:definition`, `skos:hasTopConcept`), each concept's required properties (`@type`, `skos:prefLabel`), and the catalog record's required properties when `schema:subjectOf` is present.
-* **SHACL** — `conceptSchemeRules.shacl`, which targets `skos:ConceptScheme` and checks that a scheme has an IRI identifier, at least one `skos:prefLabel` (with `sh:uniqueLang`), and at least one `skos:hasTopConcept`.
+* **JSON Schema** — `cdifConceptSchemeStructuredSchema.json` (Draft 2020-12), generated from the source register. Validates the scheme's required properties (`@type`, `skos:prefLabel`, `skos:definition`, `skos:hasTopConcept`, `schema:subjectOf`), each concept's required properties (`@type`, `skos:prefLabel`), and the catalog record's required properties.
+* **SHACL** — `conceptSchemeRules.shacl`, which targets `skos:ConceptScheme` and checks that a scheme has an IRI identifier, at least one `skos:prefLabel` (with `sh:uniqueLang`), at least one `skos:definition`, and at least one `skos:hasTopConcept`.
 
 ```bash
 python FrameAndValidate.py examples/exampleSkosConceptScheme.json --validate
@@ -421,7 +421,7 @@ The two layers do not check the same things, and neither is a superset of the ot
 Generated from the canonical [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register:
 
 * `cdifConceptSchemeStructuredSchema.json` ← `tools/resolve_schema.py cdifConceptScheme`
-* `conceptSchemeRules.shacl` ← byte-copy of `_sources/skosProperties/skosConceptScheme/rules.shacl`
+* `conceptSchemeRules.shacl` ← `tools/validate_shacl.py cdifConceptScheme --emit-shapes`
 
-The profile schema (`_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml`) is self-contained — it inlines the SKOS Concept and language-tagged-value definitions rather than referencing the `skosConceptScheme` building block — so the SHACL shapes are taken directly from the SKOS concept-scheme building block rather than produced by `validate_shacl.py --emit-shapes`. Re-sync these artifacts whenever the source register changes.
+Both are written by `tools/sync_release_repos.py`. The profile schema (`_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml`) inlines the SKOS Concept and language-tagged-value definitions rather than referencing the `skosConceptScheme` building block, so the SHACL bundle is built from the profile's own `rules.shacl` and `conformance.shacl` plus the shapes of the blocks it does reference, not from `skosConceptScheme`. Re-sync these artifacts whenever the source register changes.
 
