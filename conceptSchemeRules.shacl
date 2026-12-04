@@ -39,9 +39,18 @@ cdifd:CDIFConceptSchemeShape a sh:NodeShape ;
             sh:minCount 1 ;
             sh:path skos:definition ],
         [ a sh:PropertyShape ;
-            sh:class skos:Concept ;
+            sh:message "A concept scheme should have at most one skos:prefLabel per language tag (SKOS integrity condition S14)." ;
+            sh:path skos:prefLabel ;
+            sh:uniqueLang true ],
+        [ a sh:PropertyShape ;
             sh:message "A concept scheme must declare at least one skos:hasTopConcept." ;
             sh:minCount 1 ;
+            sh:path skos:hasTopConcept ],
+        [ a sh:PropertyShape ;
+            sh:message "Each skos:hasTopConcept must be a skos:Concept, or an IRI reference to a concept defined elsewhere." ;
+            sh:or ( [ sh:class skos:Concept ] [ sh:nodeKind sh:IRI ;
+                        sh:property [ sh:maxCount 0 ;
+                                sh:path rdf:type ] ] ) ;
             sh:path skos:hasTopConcept ] ;
     sh:targetClass skos:ConceptScheme .
 
