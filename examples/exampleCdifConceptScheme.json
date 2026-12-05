@@ -3,7 +3,8 @@
     "skos": "http://www.w3.org/2004/02/skos/core#",
     "schema": "http://schema.org/",
     "dcterms": "http://purl.org/dc/terms/",
-    "ex": "https://example.org/vocab/datatype/"
+    "ex": "https://example.org/vocab/datatype/",
+    "dcat": "http://www.w3.org/ns/dcat#"
   },
   "@id": "ex:datatypeScheme",
   "@type": [
@@ -12,6 +13,25 @@
   "skos:prefLabel": "Example Physical Data Type Vocabulary",
   "skos:definition": "Controlled vocabulary of physical data type concepts used to qualify cdif:physicalDataType in CDIF physical mappings.",
   "schema:version": "1.0",
+  "schema:subjectOf": {
+    "@id": "ex:datatypeScheme-catalogrecord",
+    "@type": [
+      "schema:Dataset"
+    ],
+    "schema:additionalType": [
+      {
+        "@id": "dcat:CatalogRecord"
+      }
+    ],
+    "schema:about": {
+      "@id": "ex:datatypeScheme"
+    },
+    "dcterms:conformsTo": [
+      {
+        "@id": "https://w3id.org/cdif/conceptscheme/2.0"
+      }
+    ]
+  },
   "skos:hasTopConcept": [
     {
       "@id": "ex:numeric",
