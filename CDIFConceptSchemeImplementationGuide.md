@@ -10,7 +10,7 @@ The **CDIF Concept Scheme profile** (`cdifConceptScheme`) describes a **SKOS con
 
 **Related profile.** A *code list* is a concept scheme whose members are controlled values carrying machine notation codes (`skos:notation`). Code lists are published as the separate [profile-codelist](https://github.com/Cross-Domain-Interoperability-Framework/profile-codelist) profile. Use Concept Scheme for a general vocabulary of meanings; use Codelist when each concept is only required to carry a code and a label.
 
-This guide is organized by **class**: each class the profile defines gets a section, and every property the schema assigns to that class is documented under it. The authoritative source is `_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml` in the CDIF [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register.
+This guide is organised by **class**: each class the profile defines gets a section, and every property the schema assigns to that class is documented under it. The authoritative source is `_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml` in the CDIF [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register.
 
 # Table of contents
 
@@ -20,7 +20,7 @@ This guide is organized by **class**: each class the profile defines gets a sect
 
   * [skos:ConceptScheme](#skosconceptscheme)
   * [skos:Concept (cdifConcept)](#skosconcept-cdifconcept)
-  * [schema:Dataset (the catalog record)](#schemadataset-the-catalog-record)
+  * [schema:Dataset (the catalogue record)](#schemadataset-the-catalogue-record)
 * [Value types](#value-types)
 
   * [LanguageTaggedValue](#languagetaggedvalue)
@@ -29,7 +29,7 @@ This guide is organized by **class**: each class the profile defines gets a sect
 * [Array convention](#array-convention)
 * [SKOS properties beyond this profile](#skos-properties-beyond-this-profile)
 * [Validation](#validation)
-* [Provenance of the artifacts](#provenance-of-the-artifacts)
+* [Provenance of the artefacts](#provenance-of-the-artefacts)
 
 # Namespaces
 
@@ -44,13 +44,13 @@ This guide is organized by **class**: each class the profile defines gets a sect
 }
 ```
 
-Note that `schema` binds to `http://schema.org/` — the `http` form, not `https`. The two are different IRIs and only the `http` form is recognized here.
+Note that `schema` binds to `http://schema.org/` — the `http` form, not `https`. The two are different IRIs and only the `http` form is recognised here.
 
 # Conformance
 
 [^ Back to TOC](#table-of-contents)
 
-A conforming concept scheme is typed as a `skos:ConceptScheme` and declares conformance to the Concept Scheme profile identifier in its catalog record:
+A conforming concept scheme is typed as a `skos:ConceptScheme` and declares conformance to the Concept Scheme profile identifier in its catalogue record:
 
 ```json
 {
@@ -81,13 +81,13 @@ The scheme's four required properties are `@type`, `skos:prefLabel`, `skos:defin
 
 [^ Back to TOC](#table-of-contents)
 
-The profile defines two classes, plus the catalog record that carries the conformance claim.
+The profile defines two classes, plus the catalogue record that carries the conformance claim.
 
 |class|`@type` token|role|
 |-|-|-|
 |[skos:ConceptScheme](#skosconceptscheme)|`skos:ConceptScheme`|The vocabulary itself. The document root.|
 |[cdifConcept](#skosconcept-cdifconcept)|`skos:Concept`|One concept in the vocabulary.|
-|[schema:Dataset](#schemadataset-the-catalog-record)|`schema:Dataset` (additionalType `dcat:CatalogRecord`)|The catalog record describing the scheme as CDIF metadata. The value of `schema:subjectOf`.|
+|[schema:Dataset](#schemadataset-the-catalogue-record)|`schema:Dataset` (additionalType `dcat:CatalogRecord`)|The catalogue record describing the scheme as CDIF metadata. The value of `schema:subjectOf`.|
 
 Values that are structures rather than classes in their own right — `LanguageTaggedValue`, `ConceptRef` — are described under [Value types](#value-types).
 
@@ -174,7 +174,7 @@ The root object representing the concept scheme.
 ### schema:subjectOf
 
 * **Cardinality:** Required
-* **Content:** [schema:Dataset](#schemadataset-the-catalog-record)
+* **Content:** [schema:Dataset](#schemadataset-the-catalogue-record)
 * **Description:** used with schema:additionalType = dcat:CatalogRecord to specify properties of the metadata object, distinct from the resource it describes.
 
 ## skos:Concept (cdifConcept)
@@ -258,13 +258,13 @@ Only `@type` and `skos:prefLabel` are required. A concept may therefore be valid
 * **Content:** array of [ConceptRef](#conceptref) or [cdifConcept](#skosconcept-cdifconcept)
 * **Description:** Narrower (child) concepts in the hierarchy. Items are `@id` references or inline concept objects; inline objects are how the JSON tree is built. See [Bidirectional hierarchy](#bidirectional-hierarchy).
 
-## schema:Dataset (the catalog record)
+## schema:Dataset (the catalogue record)
 
 [^ Back to TOC](#table-of-contents)
 
-The value of [`schema:subjectOf`](#schemasubjectof): a catalog record describing the concept scheme as CDIF-conformant metadata. This is where profile conformance is declared, and it was undocumented in earlier revisions of this guide.
+The value of [`schema:subjectOf`](#schemasubjectof): a catalogue record describing the concept scheme as CDIF-conformant metadata. This is where profile conformance is declared, and it was undocumented in earlier revisions of this guide.
 
-The record is typed `schema:Dataset` and marked as a catalog record through `schema:additionalType`. There is no class named `dcat:CatalogRecord` — `dcat:CatalogRecord` is an `schema:additionalType` value on the `Dataset` node that documents the metadata record itself.
+The record is typed `schema:Dataset` and marked as a catalogue record through `schema:additionalType`. There is no class named `dcat:CatalogRecord` — `dcat:CatalogRecord` is an `schema:additionalType` value on the `Dataset` node that documents the metadata record itself.
 
 |property|cardinality|content|
 |-|-|-|
@@ -302,7 +302,7 @@ The record's `@type` is required and must contain `schema:Dataset`. Its `@id` is
 
 [^ Back to TOC](#table-of-contents)
 
-An RDF literal with a language tag, serialized as a JSON-LD value object. Accepted on `skos:prefLabel`, `skos:definition` and `skos:note`, on both the scheme and its concepts, and on `skos:altLabel` on the scheme.
+An RDF literal with a language tag, serialised as a JSON-LD value object. Accepted on `skos:prefLabel`, `skos:definition` and `skos:note`, on both the scheme and its concepts, and on `skos:altLabel` on the scheme.
 
 ```json
 {"@value": "Sampled Feature Type vocabulary", "@language": "en"}
@@ -369,7 +369,7 @@ Unlike the [Codelist profile](https://github.com/Cross-Domain-Interoperability-F
 
 [^ Back to TOC](#table-of-contents)
 
-Unlike other CDIF profiles, this profile does **not** require every repeatable property to be serialized as an array. This recognizes standard SKOS practice, which allows either a single value or an array for literal values. Both of these are valid:
+Unlike other CDIF profiles, this profile does **not** require every repeatable property to be serialised as an array. This recognises standard SKOS practice, which allows either a single value or an array for literal values. Both of these are valid:
 
 ```json
 "skos:prefLabel": "Material"
@@ -403,7 +403,7 @@ Use them where they help. Do not rely on validation to check them, and do not tr
 
 [^ Back to TOC](#table-of-contents)
 
-* **JSON Schema** — `cdifConceptSchemeStructuredSchema.json` (Draft 2020-12), generated from the source register. Validates the scheme's required properties (`@type`, `skos:prefLabel`, `skos:definition`, `skos:hasTopConcept`, `schema:subjectOf`), each concept's required properties (`@type`, `skos:prefLabel`), and the catalog record's required properties.
+* **JSON Schema** — `cdifConceptSchemeStructuredSchema.json` (Draft 2020-12), generated from the source register. Validates the scheme's required properties (`@type`, `skos:prefLabel`, `skos:definition`, `skos:hasTopConcept`, `schema:subjectOf`), each concept's required properties (`@type`, `skos:prefLabel`), and the catalogue record's required properties.
 * **SHACL** — `conceptSchemeRules.shacl`, which targets `skos:ConceptScheme` and checks that a scheme has an IRI identifier, at least one `skos:prefLabel` (with `sh:uniqueLang`), at least one `skos:definition`, and at least one `skos:hasTopConcept`.
 
 ```bash
@@ -414,7 +414,7 @@ python FrameAndValidate.py examples/exampleSkosConceptScheme.json --validate
 
 The two layers do not check the same things, and neither is a superset of the other. The clearest case is `@id` on the scheme: optional in JSON Schema, required by SHACL.
 
-# Provenance of the artifacts
+# Provenance of the artefacts
 
 [^ Back to TOC](#table-of-contents)
 
@@ -423,5 +423,5 @@ Generated from the canonical [metadataBuildingBlocks](https://github.com/Cross-D
 * `cdifConceptSchemeStructuredSchema.json` ← `tools/resolve_schema.py cdifConceptScheme`
 * `conceptSchemeRules.shacl` ← `tools/validate_shacl.py cdifConceptScheme --emit-shapes`
 
-Both are written by `tools/sync_release_repos.py`. The profile schema (`_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml`) inlines the SKOS Concept and language-tagged-value definitions rather than referencing the `skosConceptScheme` building block, so the SHACL bundle is built from the profile's own `rules.shacl` and `conformance.shacl` plus the shapes of the blocks it does reference, not from `skosConceptScheme`. Re-sync these artifacts whenever the source register changes.
+Both are written by `tools/sync_release_repos.py`. The profile schema (`_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml`) inlines the SKOS Concept and language-tagged-value definitions rather than referencing the `skosConceptScheme` building block, so the SHACL bundle is built from the profile's own `rules.shacl` and `conformance.shacl` plus the shapes of the blocks it does reference, not from `skosConceptScheme`. Re-sync these artefacts whenever the source register changes.
 
