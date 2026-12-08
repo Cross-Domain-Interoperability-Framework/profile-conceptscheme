@@ -11,8 +11,27 @@
     "skos:ConceptScheme"
   ],
   "skos:prefLabel": "Example Physical Data Type Vocabulary",
+  "skos:altLabel": [
+    "Data type vocabulary"
+  ],
   "skos:definition": "Controlled vocabulary of physical data type concepts used to qualify cdif:physicalDataType in CDIF physical mappings.",
   "schema:version": "1.0",
+  "schema:url": "https://example.org/vocab/datatype/",
+  "schema:creator": {
+    "@list": [
+      {
+        "@type": [
+          "schema:Organization"
+        ],
+        "schema:name": "Example Data Curation Group"
+      }
+    ]
+  },
+  "schema:license": "https://creativecommons.org/licenses/by/4.0/",
+  "skos:note": {
+    "@value": "Illustrative vocabulary; not for production use.",
+    "@language": "en"
+  },
   "schema:subjectOf": {
     "@id": "ex:datatypeScheme-catalogrecord",
     "@type": [
@@ -41,6 +60,9 @@
       "skos:prefLabel": "Numeric",
       "skos:notation": "numeric",
       "skos:definition": "A numeric value (integer or floating point).",
+      "skos:topConceptOf": {
+        "@id": "ex:datatypeScheme"
+      },
       "skos:inScheme": {
         "@id": "ex:datatypeScheme"
       },
@@ -87,6 +109,13 @@
         "skos:Concept"
       ],
       "skos:prefLabel": "Text",
+      "skos:altLabel": [
+        "String",
+        {
+          "@value": "Texte",
+          "@language": "fr"
+        }
+      ],
       "skos:notation": "text",
       "skos:definition": "A character string.",
       "skos:inScheme": {
@@ -99,8 +128,16 @@
         "skos:Concept"
       ],
       "skos:prefLabel": "Date",
-      "skos:notation": "date",
+      "skos:notation": [
+        "date",
+        "xsd:date"
+      ],
       "skos:definition": "A calendar date.",
+      "skos:topConceptOf": [
+        {
+          "@id": "ex:datatypeScheme"
+        }
+      ],
       "skos:inScheme": {
         "@id": "ex:datatypeScheme"
       }
