@@ -45,6 +45,9 @@
         "geosparql": {
           "const": "http://www.opengis.net/ont/geosparql#"
         },
+        "sf": {
+          "const": "http://www.opengis.net/ont/sf#"
+        },
         "cdi": {
           "const": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/"
         },
@@ -590,7 +593,9 @@
       },
       "required": [
         "@type",
-        "skos:prefLabel"
+        "skos:prefLabel",
+        "skos:definition",
+        "skos:inScheme"
       ]
     },
     "LanguageTaggedValue": {

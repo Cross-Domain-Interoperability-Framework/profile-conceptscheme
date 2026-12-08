@@ -20,7 +20,7 @@ cdifd:CDIFConceptSchemeConformsToShape a sh:NodeShape ;
             sh:message "A subjectOf catalog record on a CDIF concept scheme must include dcterms:conformsTo <https://w3id.org/cdif/conceptscheme/2.0>." ;
             sh:minCount 1 ;
             sh:path dcterms:conformsTo ;
-            sh:severity sh:Warning ] ;
+            sh:severity sh:Violation ] ;
     sh:target [ a sh:SPARQLTarget ;
             sh:select """
                 PREFIX schema: <http://schema.org/>
@@ -213,6 +213,15 @@ cdifd:conceptBroaderNotSelfShape a sh:NodeShape ;
                 $this skos:broader $this .
             }
         """ ] ;
+    sh:targetClass skos:Concept .
+
+cdifd:conceptSchemeConceptShape a sh:NodeShape ;
+    sh:property [ sh:message "A concept in a CDIF concept scheme must give a skos:definition." ;
+            sh:minCount 1 ;
+            sh:path skos:definition ],
+        [ sh:message "A concept in a CDIF concept scheme must name its scheme with skos:inScheme." ;
+            sh:minCount 1 ;
+            sh:path skos:inScheme ] ;
     sh:targetClass skos:Concept .
 
 cdifd:prefLabelUniqueLangShape a sh:NodeShape ;
