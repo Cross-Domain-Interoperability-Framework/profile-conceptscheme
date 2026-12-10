@@ -1,302 +1,391 @@
-# CDIF Concept Scheme Profile — Implementation Guide
+---
+
+title: CDIF Concept Scheme Profile Classes and Properties
+date: 2026-09-26
+---
 
 # Purpose and scope
 
-The **CDIF Concept Scheme profile ** (`cdifConceptScheme`) describes a **SKOS concept scheme** — a controlled vocabulary of concepts used in CDIF metadata. A typical concept scheme is a community glossary or thesaurus that supplies shared definitions and terms: the concepts used to name variables, classify resources, or qualify measurements in other CDIF profiles.
+The **CDIF Concept Scheme profile** (`cdifConceptScheme`) describes a **SKOS concept scheme** — a controlled vocabulary of concepts used in CDIF metadata. A typical concept scheme is a community glossary or thesaurus that supplies shared definitions and terms: the concepts used to name variables, classify resources, or qualify measurements in other CDIF profiles.
 
-**Related profile.** A *code list* is a concept scheme whose members are controlled values carrying machine notation codes (`skos:notation`). Code lists are published as the separate [profile-codelist](https://github.com/Cross-Domain-Interoperability-Framework/profile-codelist) profile. Use Concept Scheme for a general vocabulary of meanings; use Codelist when each concept must carry a code.
+**Related profile.** A *code list* is a concept scheme whose members are controlled values carrying machine notation codes (`skos:notation`). Code lists are published as the separate [profile-codelist](https://github.com/Cross-Domain-Interoperability-Framework/profile-codelist) profile. Use Concept Scheme for a general vocabulary of meanings; use Codelist when each concept is only required to carry a code and a label.
+
+This guide is organised by **class**: each class the profile defines gets a section, and every property the schema assigns to that class is documented under it. The authoritative source is `_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml` in the CDIF [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register.
 
 # Table of contents
 
-  - [2. Conformance](#2-conformance)
-  - [3. Concepts](#3-concepts)
-  - [4. Validation](#4-validation)
-- [Model](#model)
-  - [ConceptScheme](#conceptscheme)
-  - [Data Types](#data-types)
-  - [LanguageTaggedValue](#languagetaggedvalue)
-  - [Object Reference](#object-reference)
-  - [Optional Properties](#optional-properties)
-  - [Optional Properties](#optional-properties)
-  - [Required Properties](#required-properties)
-- [Bidirectional Hierarchy](#bidirectional-hierarchy)
-- [Array Convention](#array-convention)
-  - [5. Provenance of the artifacts](#5-provenance-of-the-artifacts)
+* [Namespaces](#namespaces)
+* [Conformance](#conformance)
+* [Classes](#classes)
 
-## 2. Conformance
+  * [skos:ConceptScheme](#skosconceptscheme)
+  * [skos:Concept (cdifConcept)](#skosconcept-cdifconcept)
+  * [schema:Dataset (the catalogue record)](#schemadataset-the-catalogue-record)
+* [Value types](#value-types)
 
-[↑ Back to TOC](#table-of-contents)
+  * [LanguageTaggedValue](#languagetaggedvalue)
+  * [ConceptRef](#conceptref)
+* [Bidirectional hierarchy](#bidirectional-hierarchy)
+* [Array convention](#array-convention)
+* [SKOS properties beyond this profile](#skos-properties-beyond-this-profile)
+* [Validation](#validation)
+* [Provenance of the artefacts](#provenance-of-the-artefacts)
 
-A conforming concept scheme is typed as a `skos:ConceptScheme` and declares conformance to the Concept Scheme profile identifier:
+# Namespaces
+
+[^ Back to TOC](#table-of-contents)
 
 ```json
-{
-  "@context": { "skos": "http://www.w3.org/2004/02/skos/core#" },
-  "@id": "https://example.org/vocab/myscheme",
-  "@type": ["skos:ConceptScheme"],
-  "skos:prefLabel": {"@value": "My Vocabulary", "@language": "en"},
-  "skos:definition": {"@value": "...", "@language": "en"},
-  "skos:hasTopConcept": [ { "@id": "https://example.org/vocab/myscheme/top" } ]
+"@context": {
+  "skos": "http://www.w3.org/2004/02/skos/core#",
+  "schema": "http://schema.org/",
+  "dcterms": "http://purl.org/dc/terms/",
+  "dcat": "http://www.w3.org/ns/dcat#"
 }
 ```
 
-Required elements for the Concept Scheme:
+Note that `schema` binds to `http://schema.org/` — the `http` form, not `https`. The two are different IRIs and only the `http` form is recognised here.
 
-- **`@id`** — the scheme's IRI;
-- **`@type`** — must include `skos:ConceptScheme`;
-- **`skos:prefLabel`** — preferred label (string or language-tagged value; at most one per language);
-- **`skos:definition`** — what the scheme is for;
-- **`skos:hasTopConcept`** — at least one top-level concept, defining the vocabulary's entry points.
+# Conformance
 
-## 3. Concepts
+[^ Back to TOC](#table-of-contents)
 
-[↑ Back to TOC](#table-of-contents)
+A conforming concept scheme is typed as a `skos:ConceptScheme` and declares conformance to the Concept Scheme profile identifier in its catalogue record:
 
-Top concepts (and their narrower concepts) are `skos:Concept` nodes, given inline or by `@id` reference. Each concept carries `skos:prefLabel` and   `skos:definition`. Optional properties include `skos:note`, `skos:inScheme`, and the hierarchy relations `skos:broader` / `skos:narrower` (themselves inline concepts or `@id` references). 
-
-## 4. Validation
-
-[↑ Back to TOC](#table-of-contents)
-
-- **JSON Schema** — `cdifConceptSchemeStructuredSchema.json` (Draft 2020-12), generated from the source register.
-- **SHACL** — `conceptSchemeRules.shacl`, which targets `skos:ConceptScheme` and checks that a scheme has an IRI identifier, at least one `skos:prefLabel` (with `sh:uniqueLang`), and at least one `skos:hasTopConcept`.
-
-```bash
-python FrameAndValidate.py examples/exampleSkosConceptScheme.json --validate
+```json
+{
+  "@context": {
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "schema": "http://schema.org/",
+    "dcterms": "http://purl.org/dc/terms/",
+    "dcat": "http://www.w3.org/ns/dcat#"
+  },
+  "@id": "https://example.org/vocab/myscheme",
+  "@type": ["skos:ConceptScheme"],
+  "skos:prefLabel": {"@value": "My Vocabulary", "@language": "en"},
+  "skos:definition": {"@value": "Shared terms for describing X.", "@language": "en"},
+  "skos:hasTopConcept": [ { "@id": "https://example.org/vocab/myscheme/top" } ],
+  "schema:subjectOf": {
+    "@id": "https://example.org/vocab/myscheme/record",
+    "@type": ["schema:Dataset"],
+    "schema:additionalType": [{"@id": "dcat:CatalogRecord"}],
+    "schema:about": {"@id": "https://example.org/vocab/myscheme"},
+    "dcterms:conformsTo": [{"@id": "https://w3id.org/cdif/conceptscheme/2.0"}]
+  }
+}
 ```
 
-`FrameAndValidate.py` frames the document with `cdifConceptScheme-frame.jsonld`, array-wraps the multi-valued SKOS properties, then validates against the JSON Schema. Validation is **open-world**: properties beyond the profile are permitted.
+The scheme's four required properties are `@type`, `skos:prefLabel`, `skos:definition` and `skos:hasTopConcept`. Note that **`@id` is not among them** — the schema does not require the scheme to carry an IRI, although the SHACL shapes check that a scheme has an IRI identifier, so a scheme without `@id` passes JSON Schema and fails SHACL. Always supply it.
 
-# Model
+# Classes
 
-[↑ Back to TOC](#table-of-contents)
+[^ Back to TOC](#table-of-contents)
 
-## ConceptScheme
+The profile defines two classes, plus the catalogue record that carries the conformance claim.
 
-[↑ Back to TOC](#table-of-contents)
+|class|`@type` token|role|
+|-|-|-|
+|[skos:ConceptScheme](#skosconceptscheme)|`skos:ConceptScheme`|The vocabulary itself. The document root.|
+|[cdifConcept](#skosconcept-cdifconcept)|`skos:Concept`|One concept in the vocabulary.|
+|[schema:Dataset](#schemadataset-the-catalogue-record)|`schema:Dataset` (additionalType `dcat:CatalogRecord`)|The catalogue record describing the scheme as CDIF metadata. The value of `schema:subjectOf`.|
 
-- The root object representing the concept scheme.
+Values that are structures rather than classes in their own right — `LanguageTaggedValue`, `ConceptRef` — are described under [Value types](#value-types).
+
+## skos:ConceptScheme
+
+[^ Back to TOC](#table-of-contents)
+
+The root object representing the concept scheme.
+
+|property|cardinality|content|
+|-|-|-|
+|`@type`|**Required**, repeatable|array of string containing `skos:ConceptScheme`|
+|`skos:prefLabel`|**Required**|string, LanguageTaggedValue, or array of LanguageTaggedValue|
+|`skos:definition`|**Required**|string, LanguageTaggedValue, or array|
+|`skos:hasTopConcept`|**Required**, repeatable|`cdifConcept` or ConceptRef, or array of them with at least one|
+|`schema:subjectOf`|**Required**|schema:Dataset|
+|`@context`|Optional|object|
+|`@id`|Optional (but see [Conformance](#conformance))|string (URI)|
+|`skos:altLabel`|Optional|string, LanguageTaggedValue, or array|
+|`skos:notation`|Optional, repeatable|string, or array of string|
+|`skos:note`|Optional|string, LanguageTaggedValue, or array|
+|`schema:version`|Optional|string or number|
+|`schema:url`|Optional|string (URI)|
+|`schema:creator`|Optional|person, organization or object reference; an array of them; or an `@list`|
+|`schema:license`|Optional|string or object reference, or array of either|
+|`schema:conditionsOfAccess`|Optional|string, or array of string|
+
+### @context
+
+* **Cardinality:** Optional
+* **Content:** object
+* **Description:** JSON-LD context declaring the `skos` namespace prefix and any additional prefixes used in concept URIs. When present it must bind `skos` to `http://www.w3.org/2004/02/skos/core#`.
 
 ### @id
 
-- **Cardinality:** Required
-- **Content:** string.uri
-- **Description:** Globally unique, resolvable URI for the concept scheme.
+* **Cardinality:** Optional
+* **Content:** string (URI)
+* **Description:** URI identifier for this concept scheme. The JSON Schema does not require it, but the SHACL shapes check that a scheme has an IRI identifier, so a scheme without `@id` passes one layer and fails the other. Supply it.
 
 ### @type
 
-- **Cardinality:** Required
-- **Content:** array
-- **Description:** Must include `skos:ConceptScheme`.
+* **Cardinality:** Required, Repeatable
+* **Content:** array of string, at least one, containing `skos:ConceptScheme`
+* **Description:** Types the scheme. Must contain `skos:ConceptScheme`.
 
 ### skos:prefLabel
 
-- **Cardinality:** Required
-- **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array of [LanguageTaggedValue](#languagetaggedvalue)
-- **Description:** Preferred human-readable label for the scheme. At most one per language.
+* **Cardinality:** Required
+* **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array of [LanguageTaggedValue](#languagetaggedvalue)
+* **Description:** Preferred lexical label for the concept scheme. Each language should appear at most once, enforced in SHACL by `sh:uniqueLang`. Alternate labels go on `skos:altLabel`. Note that the array form accepts **only** language-tagged values, not bare strings — mixing a plain string into an array of labels is not valid, although a single bare string on its own is.
+
+### skos:definition
+
+* **Cardinality:** Required
+* **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array of either
+* **Description:** Formal explanation of the meaning or purpose of this concept scheme — what the vocabulary is for. Required on the scheme and on each concept.
 
 ### skos:hasTopConcept
 
-- **Cardinality:** Required, Repeatable
-- **Content:** array of [CdifConcept](#cdifconcept) or [object reference](#object-reference)
-- **Description:** Top-level concepts that have no `skos:broader` within this scheme. The JSON-LD hierarchy is rooted here — all child concepts are reached by traversing `skos:narrower` from these top concepts.
+* **Cardinality:** Required, Repeatable
+* **Content:** a [cdifConcept](#skosconcept-cdifconcept) or [ConceptRef](#conceptref), or an array of them with at least one
+* **Description:** The top-level concepts of the scheme — those with no `skos:broader` within it. The JSON-LD hierarchy is rooted here: all child concepts are reached by traversing `skos:narrower` from these top concepts. Items may be inline concept objects or `@id` references; a scheme built entirely from references carries no concept content of its own.
 
-### schema:identifier
+### skos:altLabel
 
-- **Cardinality:** Required
-- **Content:** string or [PropertyValue](#propertyvalue-for-schemaidentifier)
-- **Description:** Primary identifier for the concept scheme. CDIF core metadata property; takes precedence over `dcterms:identifier`.
+* **Cardinality:** Optional
+* **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array of either
+* **Description:** Alternative lexical labels for the scheme — acronyms, abbreviations, spelling variants.
 
-### schema:dateModified
+### skos:notation
 
-- **Cardinality:** Required
-- **Content:** string, ISO 8601
-- **Description:** Date when the concept scheme was last modified. Takes precedence over `dcterms:modified`.
+* **Cardinality:** Optional, Repeatable
+* **Content:** string, or array of string
+* **Description:** Classification code or notation for the concept scheme.
 
-- **CHOICE — at least one of:**
+### skos:note
+
+* **Cardinality:** Optional
+* **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array of either
+* **Description:** General note about the concept scheme.
+
+### schema:version
+
+* **Cardinality:** Optional
+* **Content:** string or number
+* **Description:** Version identifier for the concept scheme. Accepts either a string (`"1.2.0"`) or a number (`1.2`); prefer the string form, since a numeric version cannot express a patch level.
+
+### schema:url
+
+* **Cardinality:** Optional
+* **Content:** string (URI)
+* **Description:** Web location of a page describing the concept scheme.
+
+### schema:creator
+
+* **Cardinality:** Optional
+* **Content:** person, organization or [object reference](#conceptref); an array of them; or a JSON-LD `@list`
+* **Description:** Author or originator of the vocabulary. Where the order of authors matters, use `@list`, since a plain array is unordered in RDF.
 
 ### schema:license
 
-- **Cardinality:** Required if no conditionsOfAccess
-- **Content:** array of string or [object reference](#object-reference)
-- **Description:** License for the concept scheme. Takes precedence over `dcterms:license`.
+* **Cardinality:** Optional
+* **Content:** string or [object reference](#conceptref), or an array of either
+* **Description:** Licence for the concept scheme.
 
 ### schema:conditionsOfAccess
 
-- **Cardinality:** Required if no license
-- **Content:** array of string
-- **Description:** Text statement of access conditions.
+* **Cardinality:** Optional
+* **Content:** string, or array of string
+* **Description:** Text statement of access conditions for the concept scheme.
 
-## Data Types
+### schema:subjectOf
 
-[↑ Back to TOC](#table-of-contents)
+* **Cardinality:** Required
+* **Content:** [schema:Dataset](#schemadataset-the-catalogue-record)
+* **Description:** used with schema:additionalType = dcat:CatalogRecord to specify properties of the metadata object, distinct from the resource it describes.
+
+## skos:Concept (cdifConcept)
+
+[^ Back to TOC](#table-of-contents)
+
+One concept in the vocabulary: a `skos:Concept` constrained for CDIF concept-scheme use. Because JSON-LD is open-world, any other SKOS property may also be included — see [SKOS properties beyond this profile](#skos-properties-beyond-this-profile).
+
+|property|cardinality|content|
+|-|-|-|
+|`@type`|**Required**, repeatable|array of string containing `skos:Concept`|
+|`skos:prefLabel`|**Required**|string, LanguageTaggedValue, or array of LanguageTaggedValue|
+|`@context`|Optional|object|
+|`@id`|Optional|string (URI)|
+|`skos:notation`|Optional|string, or array of string|
+|`skos:definition`|**Required**|string, LanguageTaggedValue, or array|
+|`skos:note`|Optional|string, LanguageTaggedValue, or array|
+|`skos:inScheme`|**Required**|object reference, or array of object reference|
+|`skos:broader`|Optional, repeatable|ConceptRef or `cdifConcept`, or array of either|
+|`skos:narrower`|Optional, repeatable|ConceptRef or `cdifConcept`, or array of either|
+|`skos:altLabel`|Optional|string, LanguageTaggedValue, or array|
+|`skos:topConceptOf`|Optional|object reference, or array of object reference|
+
+`@type`, `skos:prefLabel`, `skos:definition` and `skos:inScheme` are required. `@id` is not, though a concept without one cannot be referenced.
+
+### @context
+
+* **Cardinality:** Optional
+* **Content:** object
+* **Description:** JSON-LD context declaring the `skos` namespace prefix. Normally supplied once on the enclosing document rather than per concept.
+
+### @id
+
+* **Cardinality:** Optional
+* **Content:** string (URI)
+* **Description:** URI identifier for this concept. Not required by the schema, but a concept without one cannot be referenced by `skos:broader`, `skos:narrower` or `skos:hasTopConcept`, and cannot be cited from a data record. Supply it for any concept intended for reuse.
+
+### @type
+
+* **Cardinality:** Required, Repeatable
+* **Content:** array of string, at least one, containing `skos:Concept`
+* **Description:** Types the concept. Must contain `skos:Concept`.
+
+### skos:prefLabel
+
+* **Cardinality:** Required
+* **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array of [LanguageTaggedValue](#languagetaggedvalue)
+* **Description:** Preferred lexical label for this concept. At most one per language, enforced in SHACL by `sh:uniqueLang`. Alternate labels go on `skos:altLabel`. As on the scheme, the array form accepts only language-tagged values.
+
+### skos:notation
+
+* **Cardinality:** Optional
+* **Content:** string, or array of string
+* **Description:** Classification code for this concept within a scheme.
+
+### skos:definition
+
+* **Cardinality:** Required
+* **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array of either
+* **Description:** Formal explanation of the meaning of this concept.
+
+### skos:note
+
+* **Cardinality:** Optional
+* **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array of either
+* **Description:** General note about this concept — scope notes, editorial remarks, usage guidance.
+
+### skos:inScheme
+
+* **Cardinality:** Required
+* **Content:** [object reference](#conceptref), or array of object references
+* **Description:** The concept scheme(s) this concept belongs to. One value or an array; each is a sealed `{"@id": "scheme-uri"}` reference.
+
+### skos:broader
+
+* **Cardinality:** Optional, Repeatable
+* **Content:** [ConceptRef](#conceptref) or [cdifConcept](#skosconcept-cdifconcept), or an array of either
+* **Description:** Broader (parent) concepts in the hierarchy. Items are `@id` references or inline concept objects. Any concept that appears as a `skos:narrower` value should point back here — see [Bidirectional hierarchy](#bidirectional-hierarchy). Unlike the Codelist profile, this is not enforced by the JSON Schema.
+
+### skos:narrower
+
+* **Cardinality:** Optional, Repeatable
+* **Content:** [ConceptRef](#conceptref) or [cdifConcept](#skosconcept-cdifconcept), or an array of either
+* **Description:** Narrower (child) concepts in the hierarchy. Items are `@id` references or inline concept objects; inline objects are how the JSON tree is built. See [Bidirectional hierarchy](#bidirectional-hierarchy).
+
+### skos:altLabel
+
+* **Cardinality:** Optional
+* **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array of either
+* **Description:** Alternative lexical labels: acronyms, abbreviations, spelling variants.
+
+### skos:topConceptOf
+
+* **Cardinality:** Optional
+* **Content:** [object reference](#conceptref), or array of object references
+* **Description:** The concept scheme(s) for which this is a top concept, the inverse of `skos:hasTopConcept`.
+
+## schema:Dataset (the catalogue record)
+
+[^ Back to TOC](#table-of-contents)
+
+The value of [`schema:subjectOf`](#schemasubjectof): a catalogue record describing the concept scheme as CDIF-conformant metadata. This is where profile conformance is declared, and it was undocumented in earlier revisions of this guide.
+
+The record is typed `schema:Dataset` and marked as a catalogue record through `schema:additionalType`. There is no class named `dcat:CatalogRecord` — `dcat:CatalogRecord` is an `schema:additionalType` value on the `Dataset` node that documents the metadata record itself.
+
+|property|cardinality|content|
+|-|-|-|
+|`@type`|**Required**, repeatable|array of string containing `schema:Dataset`|
+|`schema:additionalType`|**Required**, repeatable|array containing `{"@id": "dcat:CatalogRecord"}`|
+|`dcterms:conformsTo`|**Required**, repeatable|array containing `{"@id": "https://w3id.org/cdif/conceptscheme/2.0"}`|
+|`@id`|Optional|string|
+|`schema:about`|Optional|object reference|
+
+### schema:additionalType
+
+* **Cardinality:** Required, Repeatable
+* **Content:** array of object reference, at least one
+* **Description:** schema.org property used to assign other type names or identifiers to extend the rdf @type for semantic purposes, without adding property requirements on the object from those types
+
+### dcterms:conformsTo
+
+* **Cardinality:** Required, Repeatable
+* **Content:** array of object reference, at least one
+* **Description:** Must contain `{"@id": "https://w3id.org/cdif/conceptscheme/2.0"}`. This is the record's claim to conform to this profile. Each item is a sealed `{@id}` reference; a bare string is not accepted.
+
+### schema:about
+
+* **Cardinality:** Optional
+* **Content:** object reference
+* **Description:** an object reference to the JSON object/graph node that a subjectOf.Dataset\[additionalProperty = dcat:CatalogRecord] describes
+
+The record's `@type` is required and must contain `schema:Dataset`. Its `@id` is optional, and is distinct from the scheme's own `@id` — the record and the vocabulary it describes are different resources.
+
+# Value types
+
+[^ Back to TOC](#table-of-contents)
 
 ## LanguageTaggedValue
 
-[↑ Back to TOC](#table-of-contents)
+[^ Back to TOC](#table-of-contents)
 
-- An RDF literal with a language tag, serialized as a JSON-LD value object.
+An RDF literal with a language tag, serialised as a JSON-LD value object. Accepted on `skos:prefLabel`, `skos:altLabel`, `skos:definition` and `skos:note`, on both the scheme and its concepts.
 
-### @value
-
-- **Cardinality:** Required
-- **Content:** string
-- **Description:** The text content.
-
-### @language
-
-- **Cardinality:** Required
-- **Content:** string
-- **Description:** BCP 47 language tag (e.g., `en`, `fr`, `de`, `sv`).
 ```json
 {"@value": "Sampled Feature Type vocabulary", "@language": "en"}
 ```
 
-## Object Reference
+### @value
 
-[↑ Back to TOC](#table-of-contents)
+* **Cardinality:** Required
+* **Content:** string
+* **Description:** The text content of the literal.
 
-- A reference to another node by its `@id`, used for linking to concepts or schemes defined elsewhere in the graph or externally.
+### @language
+
+* **Cardinality:** Required
+* **Content:** string matching the BCP 47 pattern `^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$`
+* **Description:** LanguageTaggedValue/properties/@language values specify the language of the element content using BCP 47 language tag (e.g. en, fr, de, en-GB, zh-Hant-TW).
+
+No keys other than `@value` and `@language` are allowed in a LanguageTaggedValue. A label with no language tag is written as a plain string, not as a value object without `@language`.
+
+## ConceptRef
+
+[^ Back to TOC](#table-of-contents)
+
+A reference to a `skos:Concept` defined elsewhere, by URI. **Sealed**: `@id` is required and no other property is permitted. Used inside `skos:broader`, `skos:narrower`, `skos:inScheme` and `skos:hasTopConcept` as the alternative to an inline concept.
+
 ```json
 {"@id": "https://w3id.org/isample/vocabulary/sampledfeature/anysampledfeature"}
 ```
 
-### PropertyValue (for schema:identifier)
+# Bidirectional hierarchy
 
-- When the identifier is not a simple resolvable URI, use `schema:PropertyValue`:
-
-```json
-{
-  "@type": ["schema:PropertyValue"],
-  "schema:propertyID": "https://registry.identifiers.org/registry/doi",
-  "schema:value": "10.5683/SP2/TTJNIU",
-  "schema:url": "https://doi.org/10.5683/SP2/TTJNIU"
-}
-```
-
-## Optional Properties
-
-[↑ Back to TOC](#table-of-contents)
-
-### schema:url
-
-- **Cardinality:** Optional
-- **Content:** string.uri
-- **Description:** Web location of a page describing the concept scheme. Default: `'missing'`.
-
-### schema:creator
-
-- **Cardinality:** Optional
-- **Content:** Person, Organization, or @list
-- **Description:** Author or maintainer of the vocabulary.
-
-### skos:definition
-
-- **Cardinality:** Optional
-- **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array
-- **Description:** Formal explanation of the meaning or purpose of the scheme.
-
-### skos:altLabel
-
-- **Cardinality:** Optional
-- **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array
-- **Description:** Alternative labels (acronyms, abbreviations, spelling variants).
-
-### skos:note
-
-- **Cardinality:** Optional
-- **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array
-- **Description:** General note about the scheme.
-
-### cdifConcept
-
-- SKOS Concept with CDIF concept scheme constraints. Represents a single term or category within a concept scheme.
-
-## Optional Properties
-
-[↑ Back to TOC](#table-of-contents)
-
-### skos:inScheme
-
-- **Cardinality:** Required
-- **Content:** [object reference](#object-reference) or array of object references
-- **Description:** The concept scheme(s) this concept belongs to. Each must be `{"@id": "scheme-uri"}`.
-
-### skos:notation
-
-- **Cardinality:** Optional, Repeatable
-- **Content:** array of string
-- **Description:** Classification codes. Should be unique within the scheme.
-
-### skos:broader
-
-- **Cardinality:** Required if concept appears in skos:narrower
-- **Content:** array of object references
-- **Description:** Broader (parent) concepts. Any concept that is the target of `skos:narrower` on another concept must declare `skos:broader` pointing back. See [Bidirectional hierarchy](#bidirectional-hierarchy) below. Each item is `{"@id": "parent-concept-uri"}`.
-
-### skos:narrower
-
-- **Cardinality:** Optional, Repeatable
-- **Content:** array of [CdifConcept](#cdifconcept) or [object reference](#object-reference)
-- **Description:** Narrower (child) concepts. If present, each inline child concept must have `skos:broader` pointing back to this concept. Items can be full inline concept objects (for building the JSON tree) or `{"@id": "child-uri"}` references.
-
-### skos:altLabel
-
-- **Cardinality:** Optional
-- **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array
-- **Description:** Alternative labels.
-
-### skos:note
-
-- **Cardinality:** Optional
-- **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array
-- **Description:** General note.
-
-### skos:topConceptOf
-
-- **Cardinality:** Optional
-- **Content:** [object reference](#object-reference) or array
-- **Description:** Scheme(s) for which this is a top concept.
-
-## Required Properties
-
-[↑ Back to TOC](#table-of-contents)
-
-### @id
-
-- **Cardinality:** Required
-- **Content:** string.uri
-- **Description:** Globally unique, resolvable URI for this concept.
-
-### @type
-
-- **Cardinality:** Required
-- **Content:** array
-- **Description:** Must include `skos:Concept`.
-
-### skos:prefLabel
-
-- **Cardinality:** Required
-- **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array of [LanguageTaggedValue](#languagetaggedvalue)
-- **Description:** Preferred label. At most one per language (enforced by SHACL `sh:uniqueLang`).
-
-### skos:definition
-
-- **Cardinality:** Required
-- **Content:** string, [LanguageTaggedValue](#languagetaggedvalue), or array
-- **Description:** Formal definition of this concept.
-
-# Bidirectional Hierarchy
-
-[↑ Back to TOC](#table-of-contents)
+[^ Back to TOC](#table-of-contents)
 
 CDIF guidelines require concept hierarchies to be expressed in both directions:
 
-- **`skos:narrower`** is needed because the JSON-LD tree is rooted at `skos:hasTopConcept`. Without `skos:narrower`, child concepts cannot be reached by traversing the JSON document from the root.
-
-- **`skos:broader`** is needed for upward navigation and for display trees in vocabulary browsers.
+* **`skos:narrower`** is needed because the JSON-LD tree is rooted at `skos:hasTopConcept`. Without `skos:narrower`, child concepts cannot be reached by traversing the JSON document from the root.
+* **`skos:broader`** is needed for upward navigation and for display trees in vocabulary browsers.
 
 Any concept that appears as a value of `skos:narrower` **must** also declare `skos:broader` pointing back to its parent. Top concepts (those in `skos:hasTopConcept`) should **not** have `skos:broader` within the scheme.
+
+Unlike the [Codelist profile](https://github.com/Cross-Domain-Interoperability-Framework/profile-codelist), this profile does **not** enforce the back-pointer in its JSON Schema: an inline `skos:narrower` concept that omits `skos:broader` validates here. Treat the rule as a convention this profile expects but does not check.
 
 ```json
 {
@@ -318,11 +407,11 @@ Any concept that appears as a value of `skos:narrower` **must** also declare `sk
 }
 ```
 
-# Array Convention
+# Array convention
 
-[↑ Back to TOC](#table-of-contents)
+[^ Back to TOC](#table-of-contents)
 
-Unlike other CDIF profiles, the skos profile does **not** require repeatable properties to always be serialized as arrays. This recognizes standard SKOS practice that allows either a single string or an array for literal values. For example, both of these are valid:
+Unlike other CDIF profiles, this profile does **not** require every repeatable property to be serialised as an array. This recognises standard SKOS practice, which allows either a single value or an array for literal values. Both of these are valid:
 
 ```json
 "skos:prefLabel": "Material"
@@ -335,15 +424,39 @@ Unlike other CDIF profiles, the skos profile does **not** require repeatable pro
 ]
 ```
 
-Consumers of CDIF concept scheme documents should test whether a value is a string or an array before iterating.
+Which properties accept which form is set per property, and the [class tables](#classes) above are authoritative. Every repeatable property of the scheme or of a concept takes a single value or an array. The catalogue record's `schema:additionalType` and `dcterms:conformsTo` are always arrays.
 
-## 5. Provenance of the artifacts
+Consumers should test whether a value is a scalar or an array before iterating.
 
-[↑ Back to TOC](#table-of-contents)
+# SKOS properties beyond this profile
+
+[^ Back to TOC](#table-of-contents)
+
+JSON-LD validation here is open-world: properties the profile does not declare, such as `skos:related`, `skos:exactMatch`, `schema:identifier` or `schema:dateModified`, are permitted and are not rejected. No cardinality or content rule applies to them, and neither the JSON Schema nor the SHACL shapes check them. Unlike the [Codelist profile](https://github.com/Cross-Domain-Interoperability-Framework/profile-codelist), this profile requires no identifier, modification date or licence.
+
+# Validation
+
+[^ Back to TOC](#table-of-contents)
+
+* **JSON Schema** — `cdifConceptSchemeStructuredSchema.json` (Draft 2020-12), generated from the source register. Validates the scheme's required properties (`@type`, `skos:prefLabel`, `skos:definition`, `skos:hasTopConcept`, `schema:subjectOf`), each concept's required properties (`@type`, `skos:prefLabel`, `skos:definition`, `skos:inScheme`), and the catalogue record's required properties.
+* **SHACL** — `conceptSchemeRules.shacl`, which targets `skos:ConceptScheme` and checks that a scheme has an IRI identifier, at least one `skos:prefLabel` (with `sh:uniqueLang`), at least one `skos:definition`, and at least one `skos:hasTopConcept`. Each concept must have a `skos:definition` and a `skos:inScheme`, and a catalogue record that omits `conceptscheme/2.0` is a Violation.
+
+```bash
+python FrameAndValidate.py examples/exampleSkosConceptScheme.json --validate
+```
+
+`FrameAndValidate.py` frames the document with `cdifConceptScheme-frame.jsonld`, array-wraps the multi-valued SKOS properties, then validates against the JSON Schema. Validation is **open-world**: properties beyond the profile are permitted.
+
+The two layers do not check the same things, and neither is a superset of the other. The clearest case is `@id` on the scheme: optional in JSON Schema, required by SHACL.
+
+# Provenance of the artefacts
+
+[^ Back to TOC](#table-of-contents)
 
 Generated from the canonical [metadataBuildingBlocks](https://github.com/Cross-Domain-Interoperability-Framework/metadataBuildingBlocks) register:
 
-- `cdifConceptSchemeStructuredSchema.json` ← `tools/resolve_schema.py cdifConceptScheme`
-- `conceptSchemeRules.shacl` ← byte-copy of `_sources/skosProperties/skosConceptScheme/rules.shacl`
+* `cdifConceptSchemeStructuredSchema.json` ← `tools/resolve_schema.py cdifConceptScheme`
+* `conceptSchemeRules.shacl` ← `tools/validate_shacl.py cdifConceptScheme --emit-shapes`
 
-The profile schema (`_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml`) is self-contained — it inlines the SKOS Concept and language-tagged-value definitions rather than referencing the `skosConceptScheme` building block — so the SHACL shapes are taken directly from the SKOS concept-scheme building block rather than produced by `validate_shacl.py --emit-shapes`. Re-sync these artifacts whenever the source register changes.
+Both are written by `tools/sync_release_repos.py`. The profile schema (`_sources/profiles/cdifProfile/cdifConceptScheme/schema.yaml`) inlines the SKOS Concept and language-tagged-value definitions rather than referencing the `skosConceptScheme` building block, so the SHACL bundle is built from the profile's own `rules.shacl` and `conformance.shacl` plus the shapes of the blocks it does reference, not from `skosConceptScheme`. Re-sync these artefacts whenever the source register changes.
+

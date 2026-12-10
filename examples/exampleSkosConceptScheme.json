@@ -3,7 +3,8 @@
     "skos": "http://www.w3.org/2004/02/skos/core#",
     "dcterms": "http://purl.org/dc/terms/",
     "schema": "http://schema.org/",
-    "mat": "https://w3id.org/isample/vocabulary/material/"
+    "mat": "https://w3id.org/isample/vocabulary/material/",
+    "dcat": "http://www.w3.org/ns/dcat#"
   },
   "@id": "mat:materialsvocabulary",
   "@type": ["skos:ConceptScheme"],
@@ -19,6 +20,13 @@
     {"@value": "2024-08-14 SMR, various updates since 2023-12:  change seeAlso to closeMatch for Rock mapping to http://resource.geosciml.org/classifier/cgi/lithology/rock; minor edits to align with manuscript about the metadata schema; update vocabularies to use 'material sample' instead of 'specimen'; update schema.org namespace to http://; add provider and codeRepository in conceptScheme metadata; minor typo fixes and definition edits.", "@language": "en"},
     {"@value": "2024-09-13 remove version numbers from URI", "@language": "en"}
   ],
+  "schema:subjectOf": {
+    "@id": "mat:materialsvocabulary-catalogrecord",
+    "@type": ["schema:Dataset"],
+    "schema:additionalType": [{"@id": "dcat:CatalogRecord"}],
+    "schema:about": {"@id": "mat:materialsvocabulary"},
+    "dcterms:conformsTo": [{"@id": "https://w3id.org/cdif/conceptscheme/2.0"}]
+  },
   "skos:hasTopConcept": [
     {
       "@id": "mat:material",

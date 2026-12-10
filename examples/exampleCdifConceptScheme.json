@@ -3,15 +3,54 @@
     "skos": "http://www.w3.org/2004/02/skos/core#",
     "schema": "http://schema.org/",
     "dcterms": "http://purl.org/dc/terms/",
-    "ex": "https://example.org/vocab/datatype/"
+    "ex": "https://example.org/vocab/datatype/",
+    "dcat": "http://www.w3.org/ns/dcat#"
   },
   "@id": "ex:datatypeScheme",
   "@type": [
     "skos:ConceptScheme"
   ],
   "skos:prefLabel": "Example Physical Data Type Vocabulary",
+  "skos:altLabel": [
+    "Data type vocabulary"
+  ],
   "skos:definition": "Controlled vocabulary of physical data type concepts used to qualify cdif:physicalDataType in CDIF physical mappings.",
   "schema:version": "1.0",
+  "schema:url": "https://example.org/vocab/datatype/",
+  "schema:creator": {
+    "@list": [
+      {
+        "@type": [
+          "schema:Organization"
+        ],
+        "schema:name": "Example Data Curation Group"
+      }
+    ]
+  },
+  "schema:license": "https://creativecommons.org/licenses/by/4.0/",
+  "skos:note": {
+    "@value": "Illustrative vocabulary; not for production use.",
+    "@language": "en"
+  },
+  "schema:subjectOf": {
+    "@id": "ex:datatypeScheme-catalogrecord",
+    "@type": [
+      "schema:Dataset"
+    ],
+    "schema:additionalType": [
+      {
+        "@id": "dcat:CatalogRecord"
+      }
+    ],
+    "schema:about": {
+      "@id": "ex:datatypeScheme"
+    },
+    "dcterms:conformsTo": [
+      {
+        "@id": "https://w3id.org/cdif/conceptscheme/2.0"
+      }
+    ]
+  },
   "skos:hasTopConcept": [
     {
       "@id": "ex:numeric",
@@ -21,6 +60,9 @@
       "skos:prefLabel": "Numeric",
       "skos:notation": "numeric",
       "skos:definition": "A numeric value (integer or floating point).",
+      "skos:topConceptOf": {
+        "@id": "ex:datatypeScheme"
+      },
       "skos:inScheme": {
         "@id": "ex:datatypeScheme"
       },
@@ -67,6 +109,13 @@
         "skos:Concept"
       ],
       "skos:prefLabel": "Text",
+      "skos:altLabel": [
+        "String",
+        {
+          "@value": "Texte",
+          "@language": "fr"
+        }
+      ],
       "skos:notation": "text",
       "skos:definition": "A character string.",
       "skos:inScheme": {
@@ -79,8 +128,16 @@
         "skos:Concept"
       ],
       "skos:prefLabel": "Date",
-      "skos:notation": "date",
+      "skos:notation": [
+        "date",
+        "xsd:date"
+      ],
       "skos:definition": "A calendar date.",
+      "skos:topConceptOf": [
+        {
+          "@id": "ex:datatypeScheme"
+        }
+      ],
       "skos:inScheme": {
         "@id": "ex:datatypeScheme"
       }
