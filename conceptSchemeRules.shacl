@@ -54,10 +54,8 @@ cdifd:CDIFConceptSchemeShape a sh:NodeShape ;
             sh:minCount 1 ;
             sh:path skos:hasTopConcept ],
         [ a sh:PropertyShape ;
-            sh:message "Each skos:hasTopConcept must be a skos:Concept, or an IRI reference to a concept defined elsewhere." ;
-            sh:or ( [ sh:class skos:Concept ] [ sh:nodeKind sh:IRI ;
-                        sh:property [ sh:maxCount 0 ;
-                                sh:path rdf:type ] ] ) ;
+            sh:class skos:Concept ;
+            sh:message "Each skos:hasTopConcept must be an embedded skos:Concept, not an @id reference." ;
             sh:path skos:hasTopConcept ] ;
     sh:targetClass skos:ConceptScheme .
 
