@@ -112,8 +112,8 @@ The root object representing the concept scheme.
 |`schema:version`|Optional|string or number|
 |`schema:url`|Optional|string (URI)|
 |`schema:creator`|Optional|person, organization or object reference; an array of them; or an `@list`|
-|`schema:license`|Optional|string or object reference, or array of either|
-|`schema:conditionsOfAccess`|Optional|string, or array of string|
+|`schema:license`|Required if no `schema:conditionsOfAccess`; Repeatable|array of: string, object reference, or labeled link|
+|`schema:conditionsOfAccess`|Required if no `schema:license`; Repeatable|array of: string, object reference, or labeled link|
 
 ### @context
 
@@ -189,15 +189,15 @@ The root object representing the concept scheme.
 
 ### schema:license
 
-* **Cardinality:** Optional
-* **Content:** string or [object reference](#conceptref), or an array of either
-* **Description:** Licence for the concept scheme.
+* **Cardinality:** Required if no `schema:conditionsOfAccess`; Repeatable
+* **Content:** array; each item a string, an [object reference](#conceptref), or a labeled link (a `schema:CreativeWork` with a `schema:url`)
+* **Description:** Licence for the concept scheme. The schema requires **at least one of** `schema:license` and `schema:conditionsOfAccess`: a concept scheme declaring neither fails validation. Always an array, also for a single licence.
 
 ### schema:conditionsOfAccess
 
-* **Cardinality:** Optional
-* **Content:** string, or array of string
-* **Description:** Text statement of access conditions for the concept scheme.
+* **Cardinality:** Required if no `schema:license`; Repeatable
+* **Content:** array; each item a string, an [object reference](#conceptref), or a labeled link (a `schema:CreativeWork` with a `schema:url`)
+* **Description:** Statement of access conditions for the concept scheme. See `schema:license` above for the either-or requirement. Always an array.
 
 ### schema:subjectOf
 
@@ -424,7 +424,7 @@ Unlike other CDIF profiles, this profile does **not** require every repeatable p
 ]
 ```
 
-Which properties accept which form is set per property, and the [class tables](#classes) above are authoritative. Every repeatable property of the scheme or of a concept takes a single value or an array. The catalogue record's `schema:additionalType` and `dcterms:conformsTo` are always arrays.
+Which properties accept which form is set per property, and the [class tables](#classes) above are authoritative. Every repeatable property of the scheme or of a concept takes a single value or an array, except `schema:license` and `schema:conditionsOfAccess`, which are always arrays. The catalogue record's `schema:additionalType` and `dcterms:conformsTo` are always arrays.
 
 Consumers should test whether a value is a scalar or an array before iterating.
 

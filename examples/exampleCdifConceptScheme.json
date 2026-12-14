@@ -27,7 +27,7 @@
       }
     ]
   },
-  "schema:license": "https://creativecommons.org/licenses/by/4.0/",
+  "schema:license": ["https://creativecommons.org/licenses/by/4.0/"],
   "skos:note": {
     "@value": "Illustrative vocabulary; not for production use.",
     "@language": "en"
