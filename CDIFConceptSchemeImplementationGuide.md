@@ -50,7 +50,7 @@ Note that `schema` binds to `http://schema.org/` — the `http` form, not `https
 
 [^ Back to TOC](#table-of-contents)
 
-A conforming concept scheme is typed as a `skos:ConceptScheme` and declares conformance to the Concept Scheme profile identifier in its catalogue record:
+A conforming concept scheme is typed as a `skos:ConceptScheme`. One that carries a catalogue record declares conformance to the Concept Scheme profile identifier there; the record is optional, and recommended for a concept scheme published on its own:
 
 ```json
 {
@@ -103,17 +103,23 @@ The root object representing the concept scheme.
 |`skos:prefLabel`|**Required**|string, LanguageTaggedValue, or array of LanguageTaggedValue|
 |`skos:definition`|**Required**|string, LanguageTaggedValue, or array|
 |`skos:hasTopConcept`|**Required**, repeatable|`cdifConcept` or ConceptRef, or array of them with at least one|
-|`schema:subjectOf`|**Required**|schema:Dataset|
+|`schema:subjectOf`|Optional (recommended)|schema:Dataset|
 |`@context`|Optional|object|
 |`@id`|Optional (but see [Conformance](#conformance))|string (URI)|
 |`skos:altLabel`|Optional|string, LanguageTaggedValue, or array|
 |`skos:notation`|Optional, repeatable|string, or array of string|
 |`skos:note`|Optional|string, LanguageTaggedValue, or array|
 |`schema:version`|Optional|string or number|
-|`schema:url`|Optional|string (URI)|
-|`schema:creator`|Optional|person, organization or object reference; an array of them; or an `@list`|
-|`schema:license`|Required if no `schema:conditionsOfAccess`; Repeatable|array of: string, object reference, or labeled link|
-|`schema:conditionsOfAccess`|Required if no `schema:license`; Repeatable|array of: string, object reference, or labeled link|
+|`schema:url`|Optional (recommended)|string (URI)|
+|`schema:creator`|Optional, repeatable|array of person, organization or object reference; or an `@list` of them|
+|`schema:license`|Optional (recommended), repeatable|array of: string, object reference, or labeled link|
+|`schema:conditionsOfAccess`|Optional (recommended), repeatable|array of: string, object reference, or labeled link|
+
+### Properties shared with CDIF core
+
+`schema:url`, `schema:license` or `schema:conditionsOfAccess`, and the `schema:subjectOf` catalogue record are properties of the CDIF core profile. This profile does not require them: a concept scheme is valid without them.
+
+A concept scheme published as a document in its own right should carry them, together with `schema:name`, `schema:identifier` and `schema:dateModified`. Such a document composes this profile with [CDIF core](https://github.com/Cross-Domain-Interoperability-Framework/profile-core), which requires them; it then also adds `schema:Dataset` to the scheme's `@type` and declares both profiles in the catalogue record. Where a standalone concept scheme leaves one out, SHACL reports an Info result for each: "If the semantic resource is a stand alone object, the cdifCore properties should be specified", followed by the property that is missing.
 
 ### @context
 
@@ -177,33 +183,33 @@ The root object representing the concept scheme.
 
 ### schema:url
 
-* **Cardinality:** Optional
+* **Cardinality:** Optional (recommended)
 * **Content:** string (URI)
 * **Description:** Web location of a page describing the concept scheme.
 
 ### schema:creator
 
-* **Cardinality:** Optional
-* **Content:** person, organization or [object reference](#conceptref); an array of them; or a JSON-LD `@list`
-* **Description:** Author or originator of the vocabulary. Where the order of authors matters, use `@list`, since a plain array is unordered in RDF.
+* **Cardinality:** Optional, Repeatable
+* **Content:** array of person, organization or [object reference](#conceptref), at least one; or a JSON-LD `@list` of them
+* **Description:** Author or originator of the vocabulary. Always an array, also for one creator, as in CDIF core; a single agent object is not accepted. Where the order of authors matters, use `@list`, since a plain array is unordered in RDF.
 
 ### schema:license
 
-* **Cardinality:** Required if no `schema:conditionsOfAccess`; Repeatable
+* **Cardinality:** Optional (recommended), Repeatable
 * **Content:** array; each item a string, an [object reference](#conceptref), or a labeled link (a `schema:CreativeWork` with a `schema:url`)
-* **Description:** Licence for the concept scheme. The schema requires **at least one of** `schema:license` and `schema:conditionsOfAccess`: a concept scheme declaring neither fails validation. Always an array, also for a single licence.
+* **Description:** Licence for the concept scheme. A standalone concept scheme should give at least one of `schema:license` and `schema:conditionsOfAccess`; one declaring neither still validates and gets a SHACL Info result. Always an array, also for a single licence.
 
 ### schema:conditionsOfAccess
 
-* **Cardinality:** Required if no `schema:license`; Repeatable
+* **Cardinality:** Optional (recommended), Repeatable
 * **Content:** array; each item a string, an [object reference](#conceptref), or a labeled link (a `schema:CreativeWork` with a `schema:url`)
-* **Description:** Statement of access conditions for the concept scheme. See `schema:license` above for the either-or requirement. Always an array.
+* **Description:** Statement of access conditions for the concept scheme. See `schema:license` above for the either-or recommendation. Always an array.
 
 ### schema:subjectOf
 
-* **Cardinality:** Required
+* **Cardinality:** Optional (recommended)
 * **Content:** [schema:Dataset](#schemadataset-the-catalogue-record)
-* **Description:** used with schema:additionalType = dcat:CatalogRecord to specify properties of the metadata object, distinct from the resource it describes.
+* **Description:** used with schema:additionalType = dcat:CatalogRecord to specify properties of the metadata object, distinct from the resource it describes. A concept scheme without one declares no profile. A catalogue record that is given must meet the requirements in its section below.
 
 ## skos:Concept (cdifConcept)
 
@@ -304,7 +310,7 @@ One concept in the vocabulary: a `skos:Concept` constrained for CDIF concept-sch
 
 [^ Back to TOC](#table-of-contents)
 
-The value of [`schema:subjectOf`](#schemasubjectof): a catalogue record describing the concept scheme as CDIF-conformant metadata. This is where profile conformance is declared, and it was undocumented in earlier revisions of this guide.
+The value of [`schema:subjectOf`](#schemasubjectof): a catalogue record describing the concept scheme as CDIF-conformant metadata. This is where profile conformance is declared, and it was undocumented in earlier revisions of this guide. The record itself is optional; the cardinalities below apply to a record that is given.
 
 The record is typed `schema:Dataset` and marked as a catalogue record through `schema:additionalType`. There is no class named `dcat:CatalogRecord` — `dcat:CatalogRecord` is an `schema:additionalType` value on the `Dataset` node that documents the metadata record itself.
 
@@ -424,7 +430,7 @@ Unlike other CDIF profiles, this profile does **not** require every repeatable p
 ]
 ```
 
-Which properties accept which form is set per property, and the [class tables](#classes) above are authoritative. Every repeatable property of the scheme or of a concept takes a single value or an array, except `schema:license` and `schema:conditionsOfAccess`, which are always arrays. The catalogue record's `schema:additionalType` and `dcterms:conformsTo` are always arrays.
+Which properties accept which form is set per property, and the [class tables](#classes) above are authoritative. Every repeatable property of the scheme or of a concept takes a single value or an array, except `schema:license` and `schema:conditionsOfAccess`, which are always arrays, and `schema:creator`, which is an array or an `@list`. The catalogue record's `schema:additionalType` and `dcterms:conformsTo` are always arrays.
 
 Consumers should test whether a value is a scalar or an array before iterating.
 
@@ -432,14 +438,14 @@ Consumers should test whether a value is a scalar or an array before iterating.
 
 [^ Back to TOC](#table-of-contents)
 
-JSON-LD validation here is open-world: properties the profile does not declare, such as `skos:related`, `skos:exactMatch`, `schema:identifier` or `schema:dateModified`, are permitted and are not rejected. No cardinality or content rule applies to them, and neither the JSON Schema nor the SHACL shapes check them. Unlike the [Codelist profile](https://github.com/Cross-Domain-Interoperability-Framework/profile-codelist), this profile requires no identifier, modification date or licence.
+JSON-LD validation here is open-world: properties the profile does not declare, such as `skos:related`, `skos:exactMatch`, `schema:identifier` or `schema:dateModified`, are permitted and are not rejected. No cardinality or content rule applies to them, and neither the JSON Schema nor the SHACL shapes check them. Like the [Codelist profile](https://github.com/Cross-Domain-Interoperability-Framework/profile-codelist), this profile requires no identifier, modification date or licence; a standalone concept scheme without them gets SHACL Info results (see [Properties shared with CDIF core](#properties-shared-with-cdif-core)).
 
 # Validation
 
 [^ Back to TOC](#table-of-contents)
 
-* **JSON Schema** — `cdifConceptSchemeStructuredSchema.json` (Draft 2020-12), generated from the source register. Validates the scheme's required properties (`@type`, `skos:prefLabel`, `skos:definition`, `skos:hasTopConcept`, `schema:subjectOf`), each concept's required properties (`@type`, `skos:prefLabel`, `skos:definition`, `skos:inScheme`), and the catalogue record's required properties.
-* **SHACL** — `conceptSchemeRules.shacl`, which targets `skos:ConceptScheme` and checks that a scheme has an IRI identifier, at least one `skos:prefLabel` (with `sh:uniqueLang`), at least one `skos:definition`, and at least one `skos:hasTopConcept`. Each concept must have a `skos:definition` and a `skos:inScheme`, and a catalogue record that omits `conceptscheme/2.0` is a Violation.
+* **JSON Schema** — `cdifConceptSchemeStructuredSchema.json` (Draft 2020-12), generated from the source register. Validates the scheme's required properties (`@type`, `skos:prefLabel`, `skos:definition`, `skos:hasTopConcept`), each concept's required properties (`@type`, `skos:prefLabel`, `skos:definition`, `skos:inScheme`), and the required properties of a catalogue record that is given.
+* **SHACL** — `conceptSchemeRules.shacl`, which targets `skos:ConceptScheme` and checks that a scheme has an IRI identifier, at least one `skos:prefLabel` (with `sh:uniqueLang`), at least one `skos:definition`, and at least one `skos:hasTopConcept`. Each concept must have a `skos:definition` and a `skos:inScheme`, and a catalogue record that omits `conceptscheme/2.0` is a Violation. A standalone scheme that lacks a CDIF core property (`schema:name`, `schema:identifier`, `schema:dateModified`, `schema:subjectOf`, a licence or access conditions, a `schema:url` or a distribution) gets an Info result for each, never a Violation.
 
 ```bash
 python FrameAndValidate.py examples/exampleSkosConceptScheme.json --validate
